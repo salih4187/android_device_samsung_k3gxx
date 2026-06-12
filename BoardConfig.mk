@@ -22,7 +22,7 @@ TARGET_SPECIFIC_HEADER_PATH := $(LOCAL_PATH)/include
 # Platform
 BOARD_VENDOR := samsung
 TARGET_BOARD_PLATFORM := exynos5
-TARGET_SLSI_VARIANT := cm
+TARGET_SLSI_VARIANT := bsp
 TARGET_SOC := exynos5422
 
 # Architecture
@@ -32,8 +32,8 @@ TARGET_CPU_VARIANT := cortex-a15
 TARGET_CPU_ABI := armeabi-v7a
 TARGET_CPU_ABI2 := armeabi
 TARGET_CPU_SMP := true
-ARCH_ARM_HAVE_TLS_REGISTER := true
-ENABLE_CPUSETS := true
+
+USE_XML_AUDIO_POLICY_CONF := 1
 
 # Binder API version
 TARGET_USES_64_BIT_BINDER := true
@@ -46,7 +46,6 @@ TARGET_NO_RADIOIMAGE := true
 
 # Camera
 BOARD_USE_SAMSUNG_CAMERAFORMAT_NV21 := true
-BOARD_NEEDS_MEMORYHEAPION := true
 TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 
 # Device Tree
@@ -62,6 +61,9 @@ ifeq ($(HOST_OS),linux)
   endif
 endif
 
+# Filesystem
+TARGET_FS_CONFIG_GEN += $(LOCAL_PATH)/config.fs
+
 # ValidityService
 BOARD_USES_VALIDITY := true
 
@@ -74,7 +76,13 @@ GREEN_LED_PATH := "/sys/devices/virtual/sec/led/led_g"
 BLUE_LED_PATH := "/sys/devices/virtual/sec/led/led_b"
 BACKLIGHT_PATH := "/sys/devices/14400000.fimd_fb/backlight/panel/brightness"
 CHARGING_ENABLED_PATH := "/sys/class/power_supply/battery/batt_lp_charging"
-WITH_LINEAGE_CHARGER := false
+
+# Bluetooth
+BOARD_HAVE_BLUETOOTH := true
+BOARD_HAVE_BLUETOOTH_BCM := true
+BOARD_HAVE_SAMSUNG_BLUETOOTH := true
+BOARD_CUSTOM_BT_CONFIG := $(LOCAL_PATH)/bluetooth/libbt_vndcfg.txt
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(LOCAL_PATH)/bluetooth
 
 # Kernel
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
@@ -86,7 +94,11 @@ BOARD_KERNEL_IMAGE_NAME := zImage
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_CUSTOM_BOOTIMG := true
 BOARD_CUSTOM_BOOTIMG_MK := hardware/samsung/mkbootimg.mk
+TARGET_LINUX_KERNEL_VERSION := 3.10
 LZMA_RAMDISK_TARGETS := recovery
+
+# Keymaster
+#BOARD_USES_TRUST_KEYMASTER := true
 
 # FIMG2D
 BOARD_USES_SKIA_FIMGAPI := true
@@ -94,8 +106,15 @@ BOARD_USES_SKIA_FIMGAPI := true
 # Include path
 TARGET_SPECIFIC_HEADER_PATH := device/samsung/k3gxx/include
 
+# Legacy BLOB Support
+TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
+    /system/vendor/bin/hw/rild=27
+
 # Netd
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
+
+# NFC
+include $(LOCAL_PATH)/nfc/pn547/board.mk
 
 # Partitions
 BOARD_HAS_LARGE_FILESYSTEM := true
@@ -106,12 +125,7 @@ BOARD_USERDATAIMAGE_PARTITION_SIZE := 12442369024
 BOARD_CACHEIMAGE_PARTITION_SIZE := 209715200
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
-
-# Power hal from hardware/samsung
-TARGET_POWERHAL_VARIANT := samsung
-
-# ConsumerIR from hardware/samsung
-IR_HAL_SUFFIX := universal5422
+BOARD_ROOT_EXTRA_FOLDERS := efs
 
 # Radio
 BOARD_PROVIDES_LIBRIL := true
@@ -119,7 +133,7 @@ BOARD_MODEM_TYPE := xmm6360
 
 # Recovery
 TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_RECOVERY_FSTAB := device/samsung/k3gxx/ramdisk/fstab.universal5422
+TARGET_RECOVERY_FSTAB := device/samsung/k3gxx/ramdisk/etc/fstab.universal5422
 
 # SELinux
 #BOARD_SEPOLICY_DIRS += \
@@ -130,39 +144,43 @@ SELINUX_IGNORE_NEVERALLOWS := true
 # Graphics
 NUM_FRAMEBUFFER_SURFACE_BUFFERS := 3
 TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x02000000U
-
-# Use Exynos BGRA mixer
-BOARD_USE_BGRA_8888 := true
+BOARD_USES_EXYNOS5_COMMON_GRALLOC := true
 
 # Exynos display
-BOARD_USES_VIRTUAL_DISPLAY := true
+#BOARD_USES_VIRTUAL_DISPLAY := true
 
-# HWCServices
-BOARD_USES_HWC_SERVICES := true
+# HDMI
+BOARD_HDMI_INCAPABLE := true
 
 # HeartRate
 TARGET_NO_SENSOR_PERMISSION_CHECK := true
 
-# frameworks/native/libs/binder/Parcel.cpp
-TARGET_GLOBAL_CFLAGS += -DDISABLE_ASHMEM_TRACKING
-
-# Samsung OpenMAX Video
+# Samsung  OpenMAX Video
 BOARD_USE_STOREMETADATA := true
 BOARD_USE_METADATABUFFERTYPE := true
 BOARD_USE_DMA_BUF := true
 BOARD_USE_ANB_OUTBUF_SHARE := true
 BOARD_USE_IMPROVED_BUFFER := true
+BOARD_USE_NON_CACHED_GRAPHICBUFFER := true
 BOARD_USE_GSC_RGB_ENCODER := true
+BOARD_USE_CSC_HW := true
+BOARD_USE_QOS_CTRL := false
 BOARD_USE_S3D_SUPPORT := true
+BOARD_USE_TIMESTAMP_REORDER_SUPPORT := false
+BOARD_USE_DEINTERLACING_SUPPORT := false
 BOARD_USE_VP8ENC_SUPPORT := true
 BOARD_USE_HEVCDEC_SUPPORT := true
-BOARD_USE_GSC_RGB_ENCODER := true
-BOARD_USE_ENCODER_RGBINPUT_SUPPORT := true
-TARGET_OMX_LEGACY_RESCALING := true
+BOARD_USE_HEVCENC_SUPPORT := true
+BOARD_USE_HEVC_HWIP := false
+BOARD_USE_VP9DEC_SUPPORT := false
+BOARD_USE_VP9ENC_SUPPORT := false
+BOARD_USE_CUSTOM_COMPONENT_SUPPORT := true
+BOARD_USE_VIDEO_EXT_FOR_WFD_HDCP := false
+BOARD_USE_SINGLE_PLANE_IN_DRM := false
 
 # HDMI
 BOARD_USES_GSC_VIDEO := true
-BOARD_USES_NEW_HDMI := true
+#BOARD_USES_NEW_HDMI := true
 
 # HEVC support in libvideocodec
 BOARD_USE_HEVC_HWIP := true
@@ -175,22 +193,15 @@ DEVICE_MATRIX_FILE := $(LOCAL_PATH)/compatibility_matrix.xml
 TARGET_RECOVERY_DEVICE_DIRS += device/samsung/k3gxx
 
 # Samsung OpenMAX Audio
-BOARD_USE_WMA_CODEC := true
-BOARD_USE_ALP_AUDIO := true
-BOARD_USE_SEIREN_AUDIO := true
-
-# Samsung Gralloc
-TARGET_SAMSUNG_GRALLOC_EXTERNAL_USECASES := true
-
-# Scaler
-BOARD_USES_SCALER := true
+#BOARD_USE_WMA_CODEC := true
+#BOARD_USE_ALP_AUDIO := true
+#BOARD_USE_SEIREN_AUDIO := true
 
 # Shims
 TARGET_LD_SHIM_LIBS += \
-    /system/vendor/lib/libsec-ril.so|libshim_cutils_atomic.so
-
-# WFD
-BOARD_USES_WFD := true
+    /vendor/bin/gpsd|/vendor/lib/libshim_gpsd.so \
+    /vendor/lib/libexynoscamera.so|libexynoscamera_shim.so \
+    /vendor/lib/libsec-ril.so|libshim_cutils_atomic.so
 
 # Wifi
 BOARD_HAVE_SAMSUNG_WIFI          := true
@@ -201,18 +212,5 @@ BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_bcmdhd
 BOARD_HOSTAPD_DRIVER             := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB        := lib_driver_cmd_bcmdhd
 WIFI_DRIVER_FW_PATH_PARAM        := "/sys/module/dhd/parameters/firmware_path"
-WIFI_DRIVER_FW_PATH_STA          := "/system/etc/wifi/bcmdhd_sta.bin"
-WIFI_DRIVER_FW_PATH_AP           := "/system/etc/wifi/bcmdhd_apsta.bin"
-
-# Bluetooth
-BOARD_HAVE_BLUETOOTH := true
-BOARD_HAVE_BLUETOOTH_BCM := true
-BOARD_HAVE_SAMSUNG_BLUETOOTH := true
-BOARD_CUSTOM_BT_CONFIG := $(LOCAL_PATH)/bluetooth/libbt_vndcfg.txt
-BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(LOCAL_PATH)/bluetooth
-
-# NFC
-BOARD_NFC_CHIPSET := pn547
-BOARD_NFC_HAL_SUFFIX := $(TARGET_BOOTLOADER_BOARD_NAME)
-# Legacy BLOB Support
-TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
+WIFI_DRIVER_FW_PATH_STA          := "/vendor/etc/wifi/bcmdhd_sta.bin"
+WIFI_DRIVER_FW_PATH_AP           := "/vendor/etc/wifi/bcmdhd_apsta.bin"

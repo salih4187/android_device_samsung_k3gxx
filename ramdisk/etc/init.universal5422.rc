@@ -1,8 +1,7 @@
-import init.baseband.rc
-import init.universal5422.usb.rc
-import init.wifi.rc
-import init.samsung.rc
-import init.power.rc
+import /vendor/etc/init/hw/init.baseband.rc
+import /vendor/etc/init/hw/init.universal5422.usb.rc
+import /vendor/etc/init/hw/init.wifi.rc
+import /vendor/etc/init/hw/init.samsung.rc
 
 on early-init
     mount debugfs /sys/kernel/debug /sys/kernel/debug
@@ -11,8 +10,6 @@ on early-init
     restorecon_recursive /sys/kernel/debug
 
 on init
-
-    export LD_SHIM_LIBS "/system/bin/gpsd|libshim.so"
 
     mkdir /preload 0771 system system
 
@@ -78,9 +75,6 @@ on boot
 # MSP FactoryApp
     mkdir /efs/FactoryApp 0775 system system
 
-    # SSWAP
-    write /proc/sys/vm/swappiness 130
-
     # Reduce reserved lowmem from ~48MB to ~12MB
     write /proc/sys/vm/lowmem_reserve_ratio "128 128"
 
@@ -94,8 +88,6 @@ on boot
     chmod 0660 /dev/ttySAC1
     chown root system /sys/class/sec/gps/GPS_PWR_EN/value
     chmod 0664 /sys/class/sec/gps/GPS_PWR_EN/value
-    mkdir /data/system 0771 system system
-    chown system system /data/system
     mkdir /data/system/gps 0771 system system
     chown system system /data/system/gps
     rm /data/system/gps/gps_started
@@ -103,6 +95,7 @@ on boot
     rm /data/system/gps/beidou_started
     rm /data/system/gps/smd_started
     rm /data/system/gps/sv_cno.info
+
     # Reduce reserved lowmem from ~48MB to ~12MB
     write /proc/sys/vm/lowmem_reserve_ratio "128 128"
 
@@ -335,12 +328,25 @@ on boot
 # CS socket
     mkdir /dev/socket/cs_socket 0770 system system
 
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/timer_rate 20000
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/timer_slack 20000
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/min_sample_time 40000
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/hispeed_freq 1000000
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/go_hispeed_load 99
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/target_loads 70
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/above_hispeed_delay 19000
+    write /sys/devices/system/cpu/cpu0/cpufreq/interactive/boostpulse_duration 40000
+
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/timer_rate 20000
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/timer_slack 20000
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/min_sample_time 40000
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/hispeed_freq 1000000
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/go_hispeed_load 99
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/target_loads "75 1500000:80 1700000:85 1800000:90"
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/above_hispeed_delay "19000 1100000:99000 1200000:119000 1700000:19000"
+    write /sys/devices/system/cpu/cpu4/cpufreq/interactive/boostpulse_duration 40000
+
 on charger
-    # Set cpu governor to powersave while in charging mode
-    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor powersave
-    write /sys/devices/system/cpu/cpu1/cpufreq/scaling_governor powersave
-    write /sys/devices/system/cpu/cpu2/cpufreq/scaling_governor powersave
-    write /sys/devices/system/cpu/cpu3/cpufreq/scaling_governor powersave
 
     # EHCI runtime enable for LPA
     write /sys/devices/platform/s5p-ehci/power/control auto
@@ -350,26 +356,8 @@ on charger
 
 
 on fs
-    mount_all /fstab.universal5422
+    mount_all /vendor/etc/fstab.universal5422
 #    setprop ro.crypto.fuse_sdcard true
-	
-    # Support Preload install apks
-    wait  /dev/block/mmcblk0p20
-    mount ext4  /dev/block/mmcblk0p20 /preload nosuid nodev ro barrier=1
-    setprop storage.preload.complete 1
-
-    #For Absolute Persistence Partition
-    mkdir /persdata 0755 system system
-    mkdir /persdata/absolute 0750 system system
-      
-    wait /dev/block/mmcblk0p16
-
-    mount ext4 /dev/block/mmcblk0p16 /persdata/absolute nosuid nodev barrier=1 
-
-    chown system system /persdata
-    chmod 0755 /persdata
-    chown system system /persdata/absolute
-    chmod 0750 /persdata/absolute
 
 # Fingerprint
     mkdir /dev/validity 0770 system system
@@ -548,58 +536,23 @@ on fs
     mkdir /efs/drm 0774 drm system
     mkdir /efs/drm/playready 0775 drm system
 
-# MobiCore startup
-service mobicore /system/bin/mcDriverDaemon -r /system/app/FFFFFFFF000000000000000000000001.drbin -r /system/app/mcRegistry/ffffffffd0000000000000000000000a.tlbin -r /system/app/mcRegistry/ffffffffd00000000000000000000016.tlbin
-    class core
-    user system
-    group system
-
-# LPM
-service charger /sbin/healthd -c
-    class charger
-    critical
-    seclabel u:r:healthd:s0
-
-# Set watchdog timer to 30 seconds and pet it every 10 seconds to get a 20 second margin
-service watchdogd /sbin/watchdogd 10 20
-    class core
-    seclabel u:r:watchdogd:s0
-    disabled
-
 # on userdebug and eng builds, enable kgdb on the serial console
 on property:ro.debuggable=1
     write /sys/module/kgdboc/parameters/kgdboc ttyFIQ1
     write /sys/module/fiq_debugger/parameters/kgdb_enable 1
 
 # SENSOR FRAMEWORK : starts fingerprintService
-service vcsFPService /system/bin/vcsFPService
+service vcsFPService /vendor/bin/vcsFPService
     class late_start
-    user system
-    group system
-
+    user root
+    group system input wakelock readproc
 
 # GPS
-service gpsd /system/bin/gpsd -c /system/etc/gps.xml
+service gpsd /vendor/bin/gpsd -c /vendor/etc/gps.xml
     class main
     user gps
     group system inet net_raw wakelock
     ioprio be 0
 
-# CS service
-service cs_service /system/bin/cs
-    class main
-    user system
-    group system
-    disabled
-
 on property:sys.mobicoredaemon.enable=true
-    start cs_service
     write /proc/iccc_ready 1
-
-# Kick watchdogd if debug_level is low
-on property:ro.debug_level=0x4f4c
-	start watchdogd
-
-# LPM
-on property:ro.bootmode=charger
-    mount ext4 /dev/block/mmcblk0p18 /system wait ro

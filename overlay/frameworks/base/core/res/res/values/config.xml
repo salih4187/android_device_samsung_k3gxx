@@ -168,11 +168,6 @@
     <!-- If this is true, the screen will come on when you unplug usb/power/whatever. -->
     <bool name="config_unplugTurnsOnScreen">true</bool>
 
-    <!-- Certain sensor firmwares break with having a batch
-         size set. By setting this to false, devices can opt
-         out of setting a batch size, which fixes rotation. -->
-    <bool name="config_useDefaultBatchingForAccel">false</bool>
-
     <bool name="config_deskDockEnablesAccelerometer">false</bool>
 
     <!-- Indicate whether the SD card is accessible without removing the battery. -->

@@ -221,7 +221,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     libshim_cutils_atomic \
     libshim_gpsd \
-    libexynoscamera_shim
+    libexynoscamera_shim \
+    libstagefright_shim
 
 # Trust HAL
 PRODUCT_PACKAGES += \

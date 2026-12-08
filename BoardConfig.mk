@@ -200,7 +200,8 @@ TARGET_RECOVERY_DEVICE_DIRS += device/samsung/k3gxx
 TARGET_LD_SHIM_LIBS += \
     /vendor/bin/gpsd|/vendor/lib/libshim_gpsd.so \
     /vendor/lib/libexynoscamera.so|libexynoscamera_shim.so \
-    /vendor/lib/libsec-ril.so|libshim_cutils_atomic.so
+    /vendor/lib/libsec-ril.so|libshim_cutils_atomic.so \
+    /system/bin/mediaserver|/system/lib/libstagefright_shim.so
 
 # Wifi
 BOARD_HAVE_SAMSUNG_WIFI          := true

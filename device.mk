@@ -223,6 +223,9 @@ PRODUCT_PACKAGES += \
     libexynoscamera_shim \
     libstagefright_shim
 
+# Shipping API level
+$(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_k.mk)
+
 # Trust HAL
 PRODUCT_PACKAGES += \
     vendor.lineage.trust@1.0-service
